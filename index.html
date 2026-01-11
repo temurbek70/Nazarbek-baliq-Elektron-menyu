@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nazarbek Baliqlari - Premium Menyu</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #005f73;
+            --secondary: #0a9396;
+            --bg: #f8f9fa;
+            --text: #2d3436;
+            --red: #d63031;
+            --green: #00b894;
+            --card-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 100px; }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #005f73, #001219);
+            color: white;
+            padding: 20px 10px;
+            text-align: center;
+            position: relative;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        header h1 { font-size: 1.5rem; margin-top: 10px; letter-spacing: 1px; }
+        .lang-switch { position: absolute; top: 15px; right: 15px; }
+        .lang-switch select { padding: 5px 10px; border-radius: 5px; border: none; background: rgba(255,255,255,0.9); font-weight: bold; }
+
+        /* Nav */
+        nav {
+            display: flex;
+            overflow-x: auto;
+            background: transparent;
+            padding: 15px 10px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            backdrop-filter: blur(10px);
+            -webkit-overflow-scrolling: touch;
+            white-space: nowrap;
+        }
+        nav button {
+            flex: 0 0 auto;
+            padding: 10px 20px;
+            margin-right: 10px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: var(--text);
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: 0.3s;
+            min-width: 120px;
+        }
+        nav button.active { background: var(--secondary); color: white; transform: scale(1.05); }
+
+        /* Menu Grid */
+        .container { max-width: 1200px; margin: 10px auto; padding: 0 10px; }
+        .category-title { margin: 20px 0 10px 0; font-size: 1.4rem; color: var(--primary); border-left: 5px solid var(--secondary); padding-left: 15px; }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* CARD DESIGN & SLIDER */
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: translateY(-5px); }
+
+        .card-slider {
+            position: relative;
+            height: 200px;
+            background: #eee;
+            overflow: hidden;
+        }
+        .card-slider img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .card-slider img.active { opacity: 1; }
+        
+        /* Slider Buttons */
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.4);
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            z-index: 10;
+            border-radius: 50%;
+            width: 35px; height: 35px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .slider-btn.prev { left: 10px; }
+        .slider-btn.next { right: 10px; }
+        .slider-btn:hover { background: rgba(0,0,0,0.7); }
+
+        .card-body { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; }
+        .card-desc { font-size: 0.85rem; color: #666; margin-bottom: 10px; flex-grow: 1; line-height: 1.4; }
+        .card-price { font-size: 1.1rem; color: var(--primary); font-weight: 800; margin-bottom: 10px; }
+        
+        .btn { padding: 12px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.2s; font-size: 1rem; }
+        .btn-primary { background: var(--secondary); color: white; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        /* Floating Cart */
+        .cart-float {
+            position: fixed;
+            bottom: 25px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0, 95, 115, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(0, 95, 115, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 95, 115, 0); } }
+        .cart-count { background: var(--red); padding: 3px 10px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.8rem; cursor: pointer; color: #888; }
+
+        /* Cart Items */
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; }
+        .qty-controls { display: flex; align-items: center; gap: 10px; background: #f1f2f6; padding: 5px 10px; border-radius: 8px; }
+        .qty-btn { width: 30px; height: 30px; border: none; border-radius: 50%; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); }
+        
+        /* Forms */
+        input, select { width: 100%; padding: 15px; margin: 8px 0; border: 1px solid #ddd; border-radius: 10px; font-size: 1rem; outline: none; transition: 0.3s; }
+        input:focus, select:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(10, 147, 150, 0.1); }
+        .delivery-warning { color: #c0392b; background: #fadbd8; padding: 10px; border-radius: 8px; margin-top: 5px; font-size: 0.9rem; display: none; }
+
+        .admin-btn-trigger { position: absolute; bottom: 10px; left: 10px; opacity: 0.3; background: none; border: none; color: white; font-size: 10px; }
+
+        /* Mobile improvements */
+        @media (max-width: 600px) {
+            .menu-grid { grid-template-columns: 1fr; }
+            nav button { padding: 10px 15px; font-size: 0.9rem; min-width: auto; }
+            .card-slider { height: 180px; }
+            .cart-float { padding: 12px 20px; bottom: 15px; right: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="lang-switch">
+        <select id="languageSelector" onchange="changeLanguage()">
+            <option value="uz">O'zbek</option>
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+        </select>
+    </div>
+    <h1 id="brandName">Nazarbek Baliqlari</h1>
+    <p>Sifatli va Halol taomlar</p>
+    <button class="admin-btn-trigger" onclick="openAdminLogin()">Admin Kirish</button>
+</header>
+
+<nav id="categoryNav"></nav>
+
+<div class="container" id="menuContainer"></div>
+
+<div class="cart-float" onclick="openCart()">
+    <i class="fas fa-shopping-basket fa-lg"></i>
+    <div>
+        <div id="cartTotalText" style="font-weight:bold;">0 so'm</div>
+        <div style="font-size:0.75rem; opacity:0.9">Savatni ochish</div>
+    </div>
+    <span class="cart-count" id="cartCount">0</span>
+</div>
+
+<div class="modal" id="fishModal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('fishModal')">&times;</span>
+        <h3 id="fishModalTitle" style="margin-bottom: 15px;">Baliq vazni</h3>
+        <div style="background: #e0f7fa; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+            <p id="fishPriceInfo" style="font-size: 0.9rem; color: var(--primary);"></p>
+        </div>
+        <label>Vazni (KG):</label>
+        <input type="number" id="fishWeightInput" placeholder="Masalan: 2.5" step="0.1">
+        <div style="display:flex; justify-content:space-between; margin: 15px 0; font-size: 1.2rem;">
+            <span>Jami:</span>
+            <span id="calculatedPrice" style="font-weight: bold; color: var(--primary);">0 so'm</span>
+        </div>
+        <button class="btn btn-primary" onclick="confirmFishOrder()">Savatga qo'shish</button>
+    </div>
+</div>
+
+<div class="modal" id="cartModal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('cartModal')">&times;</span>
+        <h2 data-i18n="cartTitle">Savat</h2>
+        <div id="cartItemsList" style="margin-top: 20px; max-height: 40vh; overflow-y:auto;"></div>
+        
+        <div style="margin-top: 20px; padding-top: 15px; border-top: 2px dashed #ccc; display:flex; justify-content:space-between; font-size: 1.3rem; font-weight:bold;">
+            <span data-i18n="total">Jami:</span>
+            <span id="cartFinalTotal" style="color: var(--primary);">0</span>
+        </div>
+
+        <h3 style="margin-top: 30px;" data-i18n="checkoutTitle">Buyurtmani rasmiylashtirish</h3>
+        <input type="text" id="clientName" placeholder="Ismingiz" data-i18n-ph="namePh">
+        <input type="tel" id="clientPhone" placeholder="Telefon (+998...)" data-i18n-ph="phonePh">
+        
+        <label style="font-weight:bold; font-size:0.9rem;" data-i18n="deliveryLoc">Manzil:</label>
+        <select id="deliveryZone" onchange="checkDelivery()">
+            <option value="other" data-i18n="otherLoc">Boshqa hudud (Yandex Taxi)</option>
+            <option value="yunusabad19" data-i18n="yunus19">Yunusobod 19 (Bepul)</option>
+        </select>
+        
+        <div id="yandexWarning" class="delivery-warning" data-i18n="yandexMsg">
+            Yandex Taxi xizmati haqi xaridor tomonidan to'lanadi.
+        </div>
+
+        <button class="btn btn-primary" style="margin-top: 20px;" onclick="checkout()" data-i18n="orderBtn">
+            <i class="fas fa-check-circle"></i> Buyurtma berish
+        </button>
+    </div>
+</div>
+
+<div class="modal" id="successModal">
+    <div class="modal-content" style="text-align: center;">
+        <span class="close-modal" onclick="closeModal('successModal')">&times;</span>
+        <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--green); margin-bottom: 20px;"></i>
+        <h2 data-i18n="thankYou">Rahmat!</h2>
+        <p data-i18n="orderSaved" style="margin: 10px 0; color: #666;">Chek yuklab olindi.</p>
+        <p style="font-weight:bold; margin-top: 15px;" data-i18n="contactAdmin">Admin bilan bog'laning:</p>
+        
+        <div style="display: grid; gap: 10px; margin-top: 15px;">
+            <a href="tel:+998987888700" class="btn" style="background:#27ae60; color:white; text-decoration:none; display:block;">
+                <i class="fas fa-phone"></i> +998 98 788 87 00
+            </a>
+            <a href="https://t.me/Temurbek777_UZB" target="_blank" class="btn" style="background:#2980b9; color:white; text-decoration:none; display:block;">
+                <i class="fab fa-telegram"></i> Telegram
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="adminModal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('adminModal')">&times;</span>
+        <h2>Admin Panel</h2>
+        <p id="adminDateInfo"></p>
+        <p>Bugungi savdolar:</p>
+        <div id="adminStockList" style="overflow-x:auto; margin: 15px 0;"></div>
+        <button class="btn" style="background: var(--red); color: white;" onclick="clearStock()">Tarixni tozalash</button>
+    </div>
+</div>
+
+<script>
+    // --- TRANSLATIONS ---
+    const translations = {
+        uz: {
+            mainDishes: "Asosiy Taomlar", salads: "Salatlar", drinks: "Ichimliklar", bread: "Non va Boshqalar",
+            addToCart: "Savatga", kgPriceLow: "2kg gacha: ", kgPriceHigh: "2kg dan yuqori: ",
+            cartTitle: "Savat", total: "Jami", checkoutTitle: "Buyurtmani rasmiylashtirish",
+            namePh: "Ismingiz", phonePh: "Tel raqamingiz", deliveryLoc: "Yetkazish manzili",
+            otherLoc: "Boshqa hudud (Yandex Taxi)", yunus19: "Yunusobod 19 (Bepul)",
+            yandexMsg: "Yandex Taxi xizmati haqi xaridor tomonidan to'lanadi.",
+            orderBtn: "Buyurtma berish", thankYou: "Buyurtma qabul qilindi!",
+            orderSaved: "Chek yuklab olindi. Iltimos admin bilan bog'laning.",
+            contactAdmin: "Admin bilan bog'lanish:", sum: "so'm"
+        },
+        ru: {
+            mainDishes: "Основные блюда", salads: "Салаты", drinks: "Напитки", bread: "Хлеб и другое",
+            addToCart: "В корзину", kgPriceLow: "До 2кг: ", kgPriceHigh: "Выше 2кг: ",
+            cartTitle: "Корзина", total: "Итого", checkoutTitle: "Оформление заказа",
+            namePh: "Ваше имя", phonePh: "Телефон", deliveryLoc: "Адрес доставки",
+            otherLoc: "Другой район (Yandex Taxi)", yunus19: "Юнусабад 19 (Бесплатно)",
+            yandexMsg: "Оплата Yandex Taxi за счет покупателя.",
+            orderBtn: "Заказать", thankYou: "Заказ принят!",
+            orderSaved: "Чек загружен. Свяжитесь с администратором.",
+            contactAdmin: "Связаться с админом:", sum: "сум"
+        },
+        en: {
+            mainDishes: "Main Dishes", salads: "Salads", drinks: "Drinks", bread: "Bread & Others",
+            addToCart: "Add to Cart", kgPriceLow: "Up to 2kg: ", kgPriceHigh: "Over 2kg: ",
+            cartTitle: "Cart", total: "Total", checkoutTitle: "Checkout",
+            namePh: "Your Name", phonePh: "Phone Number", deliveryLoc: "Address",
+            otherLoc: "Other Area (Yandex Taxi)", yunus19: "Yunusabad 19 (Free)",
+            yandexMsg: "Delivery fee (Yandex Taxi) paid by customer.",
+            orderBtn: "Place Order", thankYou: "Order Received!",
+            orderSaved: "Receipt downloaded. Please contact admin.",
+            contactAdmin: "Contact Admin:", sum: "sum"
+        }
+    };
+
+    // --- DATA: MENU ITEMS ---
+    const categories = ['mainDishes', 'salads', 'drinks', 'bread'];
+    
+    const menuItems = [
+        // (menuItems array o'zgarmagan, oldingi kod bilan bir xil)
+        { id: 101, cat: 'mainDishes', name: "Sazan (Qovurilgan)", desc: "Yangi Nazarbekdan olib kelingan halol mahsulotlarda boqilgan sazan .", type: 'kg', priceLow: 120000, priceHigh: 120000, threshold: 2, images:  ["./images/Sazan tirik rasmi.jpg","./images/Sazan Pishgan tog'araga.jpg", "./images/Sazan qovurilgan.jpg"] },
+        { id: 102, cat: 'mainDishes', name: "Taristalob (Tozalangan pishirishga tayyori)", desc: "Unsiz tabbiy yo'lda pishirilgan halol baliq.", type: 'kg', priceLow: 100000, priceHigh: 100000, threshold: 2, images: ["./images/Taristalob pishirilmagan.jpg", "./images/Taristalob tayor qovurilgan.jpg", "./images/Taristalob baliq pishirilgan tayyori.jpg "] },
+        { id: 103, cat: 'mainDishes', name: "Taristalob(Tozalanmagan)", desc: "Taristalob balig'i tozalanmagan Butun sotiladi.", type: 'kg', priceLow: 80000, priceHigh: 80000, threshold: 2, images: ["./images/Taristalob balig'i butun tirik.jpg", "./images/Taristalob pishirilmagan xom.jpg", "./images/Taristalob pishirilmagan.jpg"] },
+        { id: 104, cat: 'mainDishes', name: "Taristalob(Krivishki)", desc: "Kirivishki(Bolalar uchun suyaksiz baliq taristalob)", type: 'kg', priceLow: 100000, priceHigh: 100000, threshold: 2, images: ["./images/Krivishki qovurilgan.jpg", "./images/Krivishki 2.jpg", "./images/Krivishki 3.jpg"] },
+        { id: 115, cat: 'mainDishes', name: "Taristalob biqin ", desc: "Tozalangan qovurishga tayyor baliqning biqin qismi halol va mazzali.", type: 'kg', priceLow: 100000, priceHigh: 100000, threshold: 2, images:["./images/qovurilgan biqin Taristalobdan.jpg", "./images/Taristalob biqin 3.jpg", "./images/Taristalob biqin 2.jpg"] },
+        { id: 116, cat:'mainDishes', name:"Norin  1kg  120.000 so'm", desc:"Norin O'zbek Milliy taomi  Halol va sifatli.", type:'unit', price : 120000,
+            images:["./images/Norin qaziliy.jpg","./images/Norin qazisiz.jpg","./images/Norin Oddiy.jpg"]
+        },
+        { id: 107, cat: 'mainDishes', name: "Jaz (Mol gushtidan) donasi 20.000 so'm", desc: "Halol va sifatli go'shtdan tayyorlangan shashlik  110gr.", type: 'unit', price: 20000, images: ["./images/Jaz shashlik 110 gr.jpg", "./images/Jaz shashlik 110 gr 2chi.jpg ", "./images/Jaz shashlik.jpg"] },
+        { id: 108, cat: 'mainDishes', name: "Shashlik (Qiyma) donasi 16.000 so'm", desc: "Qiyma Halol go'shtdan tayyorlangan Shashlik  110 gr.", type: 'unit', price: 16000, images: ["./images/Qiyma shashlik.jpg", "./images/Qiyma shashlik 2.jpg", "./images/qiyma shashlik 3.jpg"] },
+        
+        { id: 201, cat: 'salads', name: "Achchiq-chuchuk", desc: "Tabbiy pamidor va bodringdan tayyorlangan tabbiy salat.", type: 'unit', price: 25000, images: ["./images/achiq chuchuk 25000.jpg", "./images/Achiq chuchuk 2.jpg", "./images/Achiq chuchuk 3.jpg "] },
+        { id: 202, cat: 'salads', name: " Suzma", desc: "Qatiqdan tayyorlangan tabbiy mahsulot, Tabbiy mahsulot  .", type: 'unit', price: 25000, images: ["./images/Suzma n1.jpg ", "./images/Suzma 2.jpg ", "./images/Suzma n3.jpg "] },
+        { id: 203, cat: 'salads', name: "Svejiy salat", desc: "Tabbiy sabzavotlardan tayyorlangan tabbiy salat .", type: 'unit', price: 25000, images: ["./images/SVejiy salat.jpg", "./images/Svejiy salat 2.jpg", "./images/Svejiy salat 3.jpg"] },
+        { id: 204, cat: 'salads', name: "Salyoniy salat", desc: "Salyoniy salat tuzlangan pamidor salati", type: 'unit', price: 15000, images: ["./images/Salyoniy salat.jpg ", "./images/Salyoniy salat.jpg", "./images/Salyoniy salat.jpg "] },
+       
+        { id: 301, cat: 'drinks', name: "Coca-Cola 1.5L", desc: "Muzdek gazli ichimlik.Hammaga yoqadigan Muzdek ichimlik (Sovuq kunlarda o'rta haroratlardagilari ham bor)", type: 'unit', price: 20000, images: ["./images/Coca cola 1.5L.jpg", "./images/Coca cola 1.5 L (2).jpg", "./images/COCA COLA 1.5.jpg"] },
+        { id: 302, cat: 'drinks', name: "Coca-Cola 1L", desc: "Muzdek gazli ichimlik(Sovuq kunlarda o'rta haroratlardagi ichimliklar ham bor).", type: 'unit', price: 15000, images: ["./images/COCA COLA 1.5.jpg", "./images/Coca cola 1.5 L (2).jpg", "./images/Coca cola 1.5L.jpg"] },
+        { id: 303, cat: 'drinks', name: "Coca-Cola 0.5L", desc: "Mazzali gazli ichimlik.", type: 'unit', price: 10000, images: ["./images/COCA COLA 0.5 L.jpg", "./images/COCA COLA 0.5 L 2.jpg", "./images/coca cola 0.5.jpg"] },
+        { id: 304, cat: 'drinks', name: "Limon Choy", desc: "Tabiiy limon va shakar, Limon choy 1 L.", type: 'unit', price: 15000, images: ["./images/Limon choy 1L.jpg", "./images/LImon choy.jpg", "./images/Limon choy yangi.jpg"] },
+        { id: 305, cat: 'drinks', name: "Ko'k Choy", desc: "Tabbiy Ko'k choy (choynakda) .", type: 'unit', price: 5000, images: ["./images/ko'k choy.jpg", "./images/ko'k choy 5000.jpg"] },
+        { id: 306, cat: 'drinks', name: "Qora Choy", desc: "A'lo navli Qora choy (Choynakda).", type: 'unit', price: 5000, images: ["./images/Qora choy.jpg", "./images/Qoraa choy 5000.jpg", "./images/Qora choy N1.jpg"] },
+        { id: 307, cat: 'drinks', name: "Fanta 1.5L", desc: "Gazli C vitaniminiga ega Mazzali ichimlik.", type: 'unit', price: 20000, images: ["./images/Fanta 1.5 L.jpg", "./images/FANTA 1.5 Litr.jpg", "./images/Fanta 1.5 yangi.jpg"] },
+        { id: 308, cat: 'drinks', name: "Fanta 1L", desc: "Gazli C vitaniminiga ega Mazzali ichimlik .", type: 'unit', price: 15000, images: ["./images/Fanta 1L.jpg", "./images/FAnta 1lYANGi.jpg"] },
+        { id: 309, cat: 'drinks', name: "Sprite 1.5L", desc: "Mazzali gazli ichimlik (Hajmiga qarab narxi o'zgaradi) .", type: 'unit', price: 20000, images: ["./images/Sprite 1.5L.jpg ", "./images/Spritelar hammmasi.jpg ", ] },
+        { id: 310, cat: 'drinks', name: " Bonaqua SUV (oddiy gazsiz suv) 1.5L", desc: "Tabbiy gazlanmagan suv.", type: 'unit', price: 10000, images: ["./images/Bonaqua gazsiz.jpg"] },
+        { id: 311, cat: 'drinks', name: " Bonaqua SUV ( gazli suv) 1.5L", desc: "Gazlangangan Bonaqua suvi.", type: 'unit', price: 10000, images: ["./images/Bonaqua gazlangan 1.55 L.jpg"] },
+
+
+        { id: 401, cat: 'bread', name: "Tandir Non", desc: "Issiq yopilgan.", type: 'unit', price: 6000, images: ["./images/Tandir NON.jpg "] },
+        { id: 402, cat: 'bread', name: "Buxanka non", desc: "Buxanka non Sifatli .", type: 'unit', price: 6000, images: ["./images/Buxanka non.jpg"] },
+
+    ];
+
+    let cart = [];
+    let currentLang = 'uz';
+    let selectedFishItem = null;
+    let sliderState = {};
+
+    // --- INIT ---
+    document.addEventListener('DOMContentLoaded', () => {
+        renderNav();
+        renderMenu('mainDishes');
+        updateCartUI();
+        setInterval(autoRotateSliders, 60000); 
+    });
+
+    // --- SLIDER LOGIC (o'zgarmagan) ---
+    function initSlider(itemId) {
+        if (sliderState[itemId] === undefined) sliderState[itemId] = 0;
+    }
+
+    function changeSlide(itemId, direction) {
+        const item = menuItems.find(i => i.id === itemId);
+        const max = item.images.length;
+        let current = sliderState[itemId] || 0;
+        current += direction;
+        if (current >= max) current = 0;
+        if (current < 0) current = max - 1;
+        sliderState[itemId] = current;
+        updateSlideView(itemId);
+    }
+
+    function updateSlideView(itemId) {
+        const container = document.getElementById(`slider-${itemId}`);
+        if(!container) return;
+        const images = container.querySelectorAll('img');
+        images.forEach((img, index) => {
+            img.classList.toggle('active', index === sliderState[itemId]);
+        });
+    }
+
+    function autoRotateSliders() {
+        menuItems.forEach(item => changeSlide(item.id, 1));
+    }
+
+    // --- CORE UI FUNCTIONS (o'zgarmagan) ---
+    function changeLanguage() {
+        currentLang = document.getElementById('languageSelector').value;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if(translations[currentLang][key]) el.innerText = translations[currentLang][key];
+        });
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+            const key = el.getAttribute('data-i18n-ph');
+            if(translations[currentLang][key]) el.placeholder = translations[currentLang][key];
+        });
+        renderNav();
+        const activeBtn = document.querySelector('nav button.active');
+        if(activeBtn) renderMenu(activeBtn.getAttribute('data-cat'));
+    }
+
+    function renderNav() {
+        const nav = document.getElementById('categoryNav');
+        nav.innerHTML = '';
+        categories.forEach((cat, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = translations[currentLang][cat];
+            btn.setAttribute('data-cat', cat);
+            if (index === 0) btn.classList.add('active');
+            btn.onclick = (e) => {
+                document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                renderMenu(cat);
+            };
+            nav.appendChild(btn);
+        });
+    }
+
+    function renderMenu(category) {
+        const container = document.getElementById('menuContainer');
+        container.innerHTML = `<h2 class="category-title">${translations[currentLang][category]}</h2>`;
+        const grid = document.createElement('div');
+        grid.className = 'menu-grid';
+
+        menuItems.filter(item => item.cat === category).forEach(item => {
+            initSlider(item.id);
+
+            let priceDisplay = item.type === 'unit' 
+                ? `${item.price.toLocaleString()} ${translations[currentLang].sum}` 
+                : `<span style="font-size:0.8rem">${translations[currentLang].kgPriceLow} ${(item.priceLow/1000)}k<br>${translations[currentLang].kgPriceHigh} ${(item.priceHigh/1000)}k</span>`;
+
+            let imagesHtml = '';
+            item.images.forEach((src, idx) => {
+                const activeClass = idx === 0 ? 'active' : '';
+                imagesHtml += `<img src="${src}" class="${activeClass}" alt="${item.name}">`;
+            });
+
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-slider" id="slider-${item.id}">
+                    ${imagesHtml}
+                    <button class="slider-btn prev" onclick="changeSlide(${item.id}, -1)"><i class="fas fa-chevron-left"></i></button>
+                    <button class="slider-btn next" onclick="changeSlide(${item.id}, 1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="card-body">
+                    <div class="card-title">${item.name}</div>
+                    <div class="card-desc">${item.desc}</div>
+                    <div class="card-price">${priceDisplay}</div>
+                    <button class="btn btn-primary" onclick="handleAddToCart(${item.id})">
+                        <i class="fas fa-cart-plus"></i> ${translations[currentLang].addToCart}
+                    </button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+        container.appendChild(grid);
+    }
+
+    // --- CART va FISH LOGIC (o'zgarmagan) ---
+    function handleAddToCart(id) {
+        const item = menuItems.find(i => i.id === id);
+        if (item.type === 'kg') {
+            selectedFishItem = item;
+            document.getElementById('fishModal').style.display = 'flex';
+            document.getElementById('fishModalTitle').innerText = item.name;
+            document.getElementById('fishPriceInfo').innerHTML = 
+                `2kg gacha: <b>${item.priceLow.toLocaleString()}</b><br>2kg dan ko'p: <b>${item.priceHigh.toLocaleString()}</b>`;
+            document.getElementById('fishWeightInput').value = '';
+            document.getElementById('calculatedPrice').innerText = '0';
+            setTimeout(() => document.getElementById('fishWeightInput').focus(), 100);
+        } else {
+            addToCart(item, 1, item.price);
+        }
+    }
+
+    document.getElementById('fishWeightInput').addEventListener('input', (e) => {
+        if(!selectedFishItem) return;
+        const weight = parseFloat(e.target.value);
+        if (!weight || weight <= 0) {
+            document.getElementById('calculatedPrice').innerText = '0';
+            return;
+        }
+        const pricePerKg = weight <= selectedFishItem.threshold ? selectedFishItem.priceLow : selectedFishItem.priceHigh;
+        const total = weight * pricePerKg;
+        document.getElementById('calculatedPrice').innerText = `${total.toLocaleString()} so'm`;
+    });
+
+    function confirmFishOrder() {
+        const weight = parseFloat(document.getElementById('fishWeightInput').value);
+        if (!weight || weight <= 0) return;
+        const pricePerKg = weight <= selectedFishItem.threshold ? selectedFishItem.priceLow : selectedFishItem.priceHigh;
+        const totalPrice = weight * pricePerKg;
+        addToCart(selectedFishItem, weight, totalPrice, true);
+        closeModal('fishModal');
+    }
+
+    function addToCart(item, qtyOrWeight, totalPrice, isKg = false) {
+        if (!isKg) {
+            const existing = cart.find(c => c.id === item.id && !c.isKg);
+            if (existing) {
+                existing.qty++;
+                existing.totalPrice = existing.qty * existing.unitPrice;
+            } else {
+                cart.push({ ...item, qty: 1, unitPrice: item.price, totalPrice: item.price, isKg: false });
+            }
+        } else {
+            cart.push({ ...item, qty: qtyOrWeight, totalPrice: totalPrice, isKg: true, uniqueId: Date.now() });
+        }
+        updateCartUI();
+    }
+
+    function updateQty(index, change) {
+        const item = cart[index];
+        if (item.isKg) return;
+        const newQty = item.qty + change;
+        if (newQty <= 0) {
+            if(confirm("O'chirasizmi?")) cart.splice(index, 1);
+        } else {
+            item.qty = newQty;
+            item.totalPrice = item.qty * item.unitPrice;
+        }
+        updateCartUI();
+    }
+
+    function removeKgItem(index) {
+        if(confirm("O'chirasizmi?")) cart.splice(index, 1);
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const count = cart.length;
+        const total = cart.reduce((acc, item) => acc + item.totalPrice, 0);
+        
+        document.getElementById('cartCount').innerText = count;
+        document.getElementById('cartTotalText').innerText = total > 0 ? (total / 1000).toFixed(0) + " ming" : "0 so'm";
+        document.getElementById('cartFinalTotal').innerText = total.toLocaleString() + " so'm";
+
+        const list = document.getElementById('cartItemsList');
+        list.innerHTML = '';
+        if(cart.length === 0) list.innerHTML = '<div style="text-align:center; color:#999">Bo\'sh</div>';
+
+        cart.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'cart-item';
+            
+            if (item.isKg) {
+                div.innerHTML = `
+                    <div>
+                        <b>${item.name}</b> <span style="color:#666">(${item.qty} kg)</span><br>
+                        <span style="color:var(--primary)">${item.totalPrice.toLocaleString()}</span>
+                    </div>
+                    <button class="qty-btn" style="color:red" onclick="removeKgItem(${index})"><i class="fas fa-trash"></i></button>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div>
+                        <b>${item.name}</b><br>
+                        <span style="color:var(--primary)">${item.totalPrice.toLocaleString()}</span>
+                    </div>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                    </div>
+                `;
+            }
+            list.appendChild(div);
+        });
+    }
+
+    function checkDelivery() {
+        const zone = document.getElementById('deliveryZone').value;
+        document.getElementById('yandexWarning').style.display = zone === 'other' ? 'block' : 'none';
+    }
+
+    // --- CHECKOUT va PDF ---
+    function checkout() {
+        if (cart.length === 0) return alert("Savat bo'sh");
+        const name = document.getElementById('clientName').value.trim();
+        const phone = document.getElementById('clientPhone').value.trim();
+        if (!name || !phone) return alert("Ism va telefon kiritilmadi!");
+
+        const orderTime = new Date();
+        saveOrderToAdminStock(cart, orderTime);
+        generatePDF(name, phone, orderTime);
+    }
+
+    function generatePDF(name, phone, orderTime) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFillColor(0, 95, 115); doc.rect(0,0,210,30,'F');
+        doc.setTextColor(255,255,255); doc.setFontSize(20);
+        doc.text("NAZARBEK BALIQLARI", 105, 20, { align: "center" });
+
+        doc.setTextColor(0,0,0); doc.setFontSize(12);
+        doc.text(`Mijoz: ${name}`, 14, 40);
+        doc.text(`Tel: ${phone}`, 14, 46);
+        const loc = document.getElementById('deliveryZone');
+        doc.text(`Manzil: ${loc.options[loc.selectedIndex].text}`, 14, 52);
+
+        const tableBody = cart.map(item => [
+            item.name,
+            item.isKg ? item.qty + " kg" : item.qty + " ta",
+            item.totalPrice.toLocaleString()
+        ]);
+
+        doc.autoTable({
+            startY: 60,
+            head: [['Mahsulot', 'Miqdor', 'Narx']],
+            body: tableBody,
+            theme: 'grid',
+            headStyles: { fillColor: [0, 95, 115] }
+        });
+
+        const total = cart.reduce((a, b) => a + b.totalPrice, 0);
+        let finalY = doc.lastAutoTable.finalY + 10;
+        doc.setFontSize(16); doc.text(`JAMI: ${total.toLocaleString()} so'm`, 190, finalY, { align: "right" });
+
+        if(document.getElementById('deliveryZone').value === 'other') {
+            doc.setFontSize(10); doc.setTextColor(200,0,0);
+            doc.text("* Yandex Taxi puli xaridor hisobidan.", 14, finalY + 10);
+            finalY += 10;
+        }
+
+        // Chek pastida sana va vaqt
+        const dateStr = orderTime.toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric' });
+        const timeStr = orderTime.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+        doc.setFontSize(10); doc.setTextColor(100,100,100);
+        doc.text(`Chek yuklangan vaqt: ${dateStr}, ${timeStr}`, 105, finalY + 20, { align: "center" });
+
+        const fileName = `Nazarbek_Chek_${orderTime.getFullYear()}-${(orderTime.getMonth()+1).toString().padStart(2,'0')}-${orderTime.getDate().toString().padStart(2,'0')}_${orderTime.getHours()}-${orderTime.getMinutes()}.pdf`;
+        doc.save(fileName);
+        
+        cart = []; updateCartUI(); closeModal('cartModal');
+        document.getElementById('successModal').style.display = 'flex';
+    }
+
+    // --- ADMIN PANEL (takomillashtirilgan) ---
+    function openAdminLogin() {
+        if (prompt("Admin paroli:") === "Temurbek777UZB") showAdminPanel();
+        else alert("Parol xato!");
+    }
+
+    function saveOrderToAdminStock(soldItems, orderTime) {
+        const dateKey = orderTime.toLocaleDateString('uz-UZ');
+        let sales = JSON.parse(localStorage.getItem('adminSales')) || {};
+        if (!sales[dateKey]) sales[dateKey] = { orders: [], summary: {} };
+        
+        const orderId = Date.now();
+        sales[dateKey].orders.push({
+            id: orderId,
+            time: orderTime.toLocaleTimeString('uz-UZ'),
+            items: soldItems.map(item => ({
+                name: item.name,
+                qty: item.isKg ? item.qty + ' kg' : item.qty + ' ta',
+                price: item.totalPrice
+            }))
+        });
+
+        soldItems.forEach(item => {
+            const name = item.name;
+            if (!sales[dateKey].summary[name]) sales[dateKey].summary[name] = { qty: 0, kg: 0, sum: 0 };
+            if (item.isKg) sales[dateKey].summary[name].kg += parseFloat(item.qty);
+            else sales[dateKey].summary[name].qty += parseInt(item.qty);
+            sales[dateKey].summary[name].sum += item.totalPrice;
+        });
+
+        localStorage.setItem('adminSales', JSON.stringify(sales));
+    }
+
+    function showAdminPanel() {
+        const today = new Date().toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+        document.getElementById('adminDateInfo').innerText = `Bugun: ${today}`;
+
+        const sales = JSON.parse(localStorage.getItem('adminSales')) || {};
+        const todayKey = new Date().toLocaleDateString('uz-UZ');
+        const todayData = sales[todayKey] || { orders: [], summary: {} };
+
+        let html = '<h4>Jami sotuvlar (bugun):</h4>';
+        html += `<table style="width:100%; border-collapse:collapse; font-size:0.9rem; margin-bottom:20px;">
+            <tr style="background:#eee"><th style="padding:8px; border:1px solid #ccc">Mahsulot</th><th style="padding:8px; border:1px solid #ccc">Miqdor</th><th style="padding:8px; border:1px solid #ccc">Summa</th></tr>`;
+        for (const [name, data] of Object.entries(todayData.summary)) {
+            const qtyStr = data.kg > 0 ? data.kg.toFixed(2) + ' kg' : data.qty + ' ta';
+            html += `<tr><td style="padding:8px; border:1px solid #ccc">${name}</td><td style="padding:8px; border:1px solid #ccc">${qtyStr}</td><td style="padding:8px; border:1px solid #ccc">${data.sum.toLocaleString()} so'm</td></tr>`;
+        }
+        html += '</table>';
+
+        html += '<h4>Alohida buyurtmalar:</h4>';
+        if (todayData.orders.length === 0) {
+            html += '<p>Hech qanday buyurtma yo\'q</p>';
+        } else {
+            todayData.orders.forEach(order => {
+                html += `<div style="border:1px solid #ccc; padding:10px; margin-bottom:10px; border-radius:8px;">
+                    <strong>Vaqt: ${order.time} (ID: ${order.id})</strong><ul>`;
+                order.items.forEach(it => {
+                    html += `<li>${it.name} - ${it.qty} - ${it.price.toLocaleString()} so'm</li>`;
+                });
+                html += '</ul></div>';
+            });
+        }
+
+        document.getElementById('adminStockList').innerHTML = html;
+        document.getElementById('adminModal').style.display = 'flex';
+    }
+
+    function clearStock() {
+        if(confirm("Bugungi barcha savdo tarixi o'chirilsinmi?")) {
+            const sales = JSON.parse(localStorage.getItem('adminSales')) || {};
+            const todayKey = new Date().toLocaleDateString('uz-UZ');
+            delete sales[todayKey];
+            localStorage.setItem('adminSales', JSON.stringify(sales));
+            showAdminPanel();
+        }
+    }
+
+    // --- UTILS ---
+    function openCart() { document.getElementById('cartModal').style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    window.onclick = (e) => { if(e.target.classList.contains('modal')) closeModal(e.target.id); }
+</script>
+</body>
+</html>
